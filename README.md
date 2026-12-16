@@ -76,7 +76,7 @@ De onde vem cada campo que o sistema preenche sozinho:
 | Campo | Origem |
 |---|---|
 | Data, hora, fato, número | Leitura do PDF (texto ou OCR) |
-| Tipo | Primeira sugestão do histórico |
+| Tipo | Sugestões do histórico, com escolha do operador ou digitação manual |
 | Rua | PDF + georreferenciador (grafia oficial) |
 | Bairro | PDF ou histórico da rua |
 | Latitude/longitude | Georreferenciador (equivalente se a menos de 150 m) |
@@ -119,15 +119,24 @@ Baixa ou recebe o CSV, filtra por município e padroniza bairros, listando o que
 ## Fluxo
 
 ```mermaid
-flowchart LR
+flowchart TD
   A[PDFs na pasta de B.O.] --> B[Monitor e popup]
-  B --> C[Leitura por texto ou OCR]
-  C --> D[Planilha]
-  D --> E[Conferência com o CCONET]
-  E --> F[Dashboards e relatórios]
-  C --> G[Erros de digitação]
+  A --> G[Erros de digitação nos nomes]
+  B -. operador inicia .-> C{BO já está na planilha?}
+  C -->|sim| X[Ignora]
+  C -->|não| D[Leitura por texto ou OCR]
+  K[(Relatórios do CCONET)] --> E[Cruzamento com o CCONET]
+  D --> E
+  E -->|BO/GCM não encontrado e corrigido| G
+  E --> R[Revisão pelo operador]
+  R --> P[(Planilha principal)]
+  P --> L[(Planilha LEL)]
+  GEO[(Georreferenciamento)] -->|lat/long| L
+  P --> F[Dashboards e relatórios]
+  L --> F
   B --> H[(Log e auditoria)]
-  I[Ambiente de testes] -. cópias, sem tocar na base oficial .-> D
+  P --> H
+  I[Ambiente de testes] -. mesmo fluxo, em cópias .-> C
 ```
 
 ## Decisões de projeto
