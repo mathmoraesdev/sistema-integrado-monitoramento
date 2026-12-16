@@ -24,6 +24,8 @@ O sistema vigia a pasta, lê cada PDF (texto ou OCR), confere com a planilha e c
 | Erros de digitação encontrados nos PDFs | 24 |
 | Já corrigidos | 22 |
 | Linhas de log acompanhadas ao vivo | 1.303 |
+| Atendimentos da Ronda Lilás no dashboard (abr/2024 a dez/2026) | 17.926 |
+| B.O. no dashboard de ocorrências (dados de 2022 a nov/2026) | 1.609 |
 
 ## Módulos
 
@@ -63,13 +65,44 @@ Assim dá para mexer no código e saber, com número, se algo piorou.
 
 ![Ambiente de testes](docs/img/09-ambiente-testes.png)
 
+**Gabarito.** Ao final, o teste gera um relatório com o acerto por campo. Exemplo de uma execução real com 2 B.O. escaneados (OCR), todos acertados:
+
+![Gabarito do teste](docs/img/11-gabarito.png)
+
+> Esse exemplo tem só 2 B.O., então serve para mostrar o formato do relatório, não como taxa de acerto geral do sistema. O detalhe B.O. a B.O. do relatório foi omitido por conter endereços reais.
+
+De onde vem cada campo que o sistema preenche sozinho:
+
+| Campo | Origem |
+|---|---|
+| Data, hora, fato, número | Leitura do PDF (texto ou OCR) |
+| Tipo | Primeira sugestão do histórico |
+| Rua | PDF + georreferenciador (grafia oficial) |
+| Bairro | PDF ou histórico da rua |
+| Latitude/longitude | Georreferenciador (equivalente se a menos de 150 m) |
+| Protocolo, hora e tipo final | CCONET |
+| Prisão e presos | Digitados pelo operador (não entram no acerto automático) |
+
+O gabarito também diferencia "igual", "equivalente" (mesmo valor com outra grafia), "difere" e "novo" (campo que o teste preencheu e estava vazio na planilha real), além de mostrar a variação em relação à execução anterior.
+
+#### Dashboard de ocorrências
+Filtros por ano, período, mês, tipo e prisão; indicadores, mapa de calor com marcações e ranking de ocorrências por bairro. Os dados vêm das planilhas já conferidas.
+
+![Dashboard de ocorrências](docs/img/13-dashboard-ocorrencias.png)
+
 ### Ronda Lilás (proteção à mulher)
 Atualização por período, indicação dos dias pendentes, dashboard e relatório de atendimentos.
 
 ![Ronda Lilás](docs/img/04-ronda-lilas.png)
 
+O dashboard consolida os atendimentos por mês e forma de contato (visita presencial, WhatsApp e outros), fiscalizações e descumprimentos, e o cruzamento entre dia da semana e hora. Também gera o relatório para impressão.
+
+![Dashboard Ronda Lilás](docs/img/12-dashboard-ronda-lilas.png)
+
 ### Georreferenciador
 Cruza endereços com uma base de coordenadas por correspondência exata, numérica e aproximada (fuzzy).
+
+É usado também pela conferência de B.O.: devolve a grafia oficial da rua e as coordenadas de cada ocorrência.
 
 ![Georreferenciador](docs/img/05-georreferenciador.png)
 
